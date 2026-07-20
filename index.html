@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MyTime Widget — iOS Apple Sign-In Test (staging-1)</title>
+  <style>
+    body { font-family: -apple-system, Arial, sans-serif; margin: 0; padding: 24px; line-height: 1.5; color: #1a1a1a; }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 20px; }
+    .note { background: #fff8e1; border: 1px solid #ffe08a; border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+    .host { font-family: monospace; background: #eee; padding: 2px 6px; border-radius: 4px; }
+    ol { font-size: 14px; }
+    hr { border: none; border-top: 1px solid #ddd; margin: 24px 0; }
+    code { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>MyTime Booking Widget — iOS Apple Sign-In test</h1>
+
+    <p class="note">
+      This page is <strong>intentionally not on mytime.com</strong>. It's served from
+      <span class="host" id="host"></span>, so the embedded MyTime widget runs as a
+      <strong>cross-origin (third-party) iframe</strong> — the exact condition that breaks
+      Apple sign-in on iOS Safari and that a mytime.com-hosted preview can never reproduce.
+    </p>
+
+    <p>Env: <strong>staging-1.mytime.com</strong> &middot; Company: <strong>1467</strong> (Bootlegged Barber).</p>
+
+    <ol>
+      <li>Open this page in <strong>Safari on a real iPhone</strong> (iOS 26).</li>
+      <li>Tap <strong>Book Now</strong> below, then reach the sign-in step and tap <strong>Continue with Apple</strong>.</li>
+      <li>Prerequisites on staging: branch <code>bugfix/apple_signin_ios_widget_breakout_462264</code> deployed, and <code>ENABLE_APPLE_SIGNIN_IOS_WIDGET_BREAKOUT</code> toggled ON at <code>/admin/constants</code> (also confirm <code>ENABLE_APPLE_SIGNIN_SDK</code> is ON).</li>
+      <li><strong>Flag ON:</strong> Continue with Apple should open a top-level tab that completes sign-in. <strong>Flag OFF:</strong> reproduces the blank-page dead-end.</li>
+    </ol>
+
+    <hr>
+
+    <h2 style="font-size:16px;">The widget (real merchant embed snippet)</h2>
+
+    <!-- ===== MyTime v2 booking widget embed — copied verbatim from staging-1 /admin/1/html_pages/bw/preview ===== -->
+    <div id='mytime-widget-wrapper-1784070315779'> <script type='text/javascript'> !function(document, data, scriptId, styleId) { var walkinWaitlistEnabledAndUnavailable = false; var buttonId = 'mytime-widget-wrapper-1784070315779_button_wrapper';  var config = {}; var existingWidgetApiScript = document.getElementById(scriptId); if (!existingWidgetApiScript) { var js = document.createElement('script'); js.id = scriptId; js.src = 'https://staging-1.mytime.com/assets/my_client/booking_widget_embed.js'; document.body.appendChild(js); } var existingStyle = document.getElementById(styleId); if (!existingStyle) { var style = document.createElement('style'); style.id = styleId; style.type = 'text/css'; style.innerHTML = '.mytime-widget-button-wrapper-v2 { cursor: pointer !important; display: inline-block !important; } .mytime-widget-button-wrapper-v2 > .mytime-widget-default-button-v2 { box-shadow: 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12) !important; color: #fff !important; text-decoration: none !important; transition: box-shadow 280ms cubic-bezier(.4,0,.2,1) !important; } .mytime-widget-button-wrapper-v2 > .mytime-widget-default-button-v2:active { box-shadow: 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12) !important; } .mytime-widget-button-wrapper-v2.disabled { cursor: default !important; pointer-events: none !important; } .mytime-widget-button-wrapper-v2 > .mytime-widget-default-button-v2 .waitlist-button-information { display: block; font-size: 11px; width: 100%; line-height: 24px; text-align: center; margin-top: -14px; padding-bottom: 4px; }'; document.body.appendChild(style); } var button = document.createElement('div'); button.setAttribute('class', 'mytime-widget-button-wrapper-v2'); button.setAttribute('id', buttonId); function extractURLParametersFromURL() { const searchQueryString = decodeURIComponent(window.location.search); const params = new URLSearchParams(searchQueryString); return params.toString(); }; data.rootPageURLParameters = extractURLParametersFromURL(); button.setAttribute('widget-data', JSON.stringify(data)); button.innerHTML = data.button_html; if (walkinWaitlistEnabledAndUnavailable) { button.classList.add('disabled'); } function forEach(nodeList, cb) { for(var i = 0, l = nodeList.length; i < l; i++) { cb(nodeList[i]) } } var myTimeWidgetTimeoutRef = null; var maxRetries = 25; var currentRetry = 0; function openWidget() { if (walkinWaitlistEnabledAndUnavailable) { return; } var data = button.getAttribute('widget-data'); if (!window.myTimeWidget) { myTimeWidgetTimeoutRef = setTimeout(function retryOpeningWidget() { currentRetry++; if (currentRetry <= maxRetries) { openWidget(); } else { currentRetry = 0; } }, 60); return; } myTimeWidget.open(JSON.parse(data)); } button.onclick = function() { clearTimeout(myTimeWidgetTimeoutRef); openWidget(); }; forEach(button.querySelectorAll('a'), function (link) { link.onclick = null; }); var preExistingButtonRef = document.getElementById(buttonId); if (preExistingButtonRef) { /* removes existing button before adding new one, if any exists */ preExistingButtonRef.remove(); } var initialWidgetWrapper = document.getElementById('mytime-widget-wrapper-1784070315779'); initialWidgetWrapper.parentNode.insertBefore(button, initialWidgetWrapper); }(document, {"company_id":1467,"top_bar_color":"#319FB5","button_text_color":"#ffffff","header_type":"1","selected_theme":"default","classes":false,"button_html":"<a href=\"javascript:void(0);\" class=\"mytime-widget-default-button-v2\" style=\"background-color: #414d3f !important; color: #ffffff !important; font-family: Arial, Helvetica, sans-serif; font-size: 21px; line-height: 50px; padding: 0px 30px; display: inline-block; border-radius: 25px;\">Book Now</a>","baseUrl":"staging-1.mytime.com","elementID":"mytime","referrer":"newbookingwidget","widgetIncludes":"c2VydmljZXMlMkNnaWZ0X2NhcmRzJTJDcGFja2FnZXMlMkNtZW1iZXJzaGlwcyUyQ215X2FjY291bnQ=","classesBookingWidgetIncludes":"Z2lmdF9jYXJkcyUyQ3BhY2thZ2VzJTJDbWVtYmVyc2hpcHMlMkNteV9hY2NvdW50","forceWalkInFlow":false,"parent":false,"version":"v2"}, 'mytime-widget-script', 'mytime-widget-button-style-v2'); </script> </div>
+    <!-- ===== end MyTime embed ===== -->
+
+  </div>
+
+  <script>document.getElementById('host').textContent = window.location.host;</script>
+</body>
+</html>
